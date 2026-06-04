@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fransid – Dictée à trous : le son « é »</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d2b55;
+    --green-light: #d6f5e3;
+    --green-mid: #4caf82;
+    --green-dark: #217a4b;
+    --white: #ffffff;
+    --correct: #1a8c44;
+    --wrong: #d32f2f;
+    --gold: #f0c040;
+    --shadow: 0 4px 24px rgba(13,43,85,0.13);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #d6f5e3 0%, #b2e8cc 40%, #c5dff8 100%);
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+    color: var(--navy);
+  }
+
+  /* ─── HEADER / LOGO ─── */
+  header {
+    background: var(--navy);
+    padding: 28px 40px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -30px; left: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(76,175,130,0.18);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -50px; right: -30px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(240,192,64,0.12);
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    z-index: 1;
+  }
+  .logo-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--green-mid), var(--gold));
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 30px; font-weight: 900;
+    color: var(--navy);
+    box-shadow: 0 4px 18px rgba(76,175,130,0.45);
+    letter-spacing: -1px;
+    transform: rotate(-3deg);
+  }
+  .logo-text {
+    display: flex; flex-direction: column;
+  }
+  .logo-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: 3px;
+    line-height: 1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .logo-title span {
+    color: var(--gold);
+  }
+  .logo-sub {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.7);
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .logo-author {
+    z-index: 1;
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.55);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── MAIN ─── */
+  main {
+    max-width: 860px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 22px;
+    padding: 36px 40px;
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+    border: 2px solid rgba(13,43,85,0.07);
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-title .badge {
+    background: var(--navy);
+    color: white;
+    border-radius: 8px;
+    padding: 3px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ─── CONSIGNE ─── */
+  .consigne {
+    background: linear-gradient(90deg, rgba(76,175,130,0.12), rgba(13,43,85,0.05));
+    border-left: 5px solid var(--green-mid);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 0.97rem;
+    color: var(--navy);
+    line-height: 1.6;
+  }
+
+  /* ─── TEXTE DICTÉE ─── */
+  .dictee-text {
+    font-size: 1.06rem;
+    line-height: 2.3;
+    color: var(--navy);
+  }
+
+  .blank-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: bottom;
+    margin: 0 3px;
+  }
+
+  input.blank {
+    border: none;
+    border-bottom: 2.5px solid var(--navy);
+    background: transparent;
+    width: 90px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    text-align: center;
+    padding: 2px 4px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    border-radius: 4px 4px 0 0;
+  }
+  input.blank:focus {
+    border-bottom-color: var(--green-mid);
+    background: rgba(76,175,130,0.08);
+  }
+  input.blank.correct {
+    color: var(--correct);
+    border-bottom-color: var(--correct);
+    background: rgba(26,140,68,0.08);
+  }
+  input.blank.wrong {
+    color: var(--wrong);
+    border-bottom-color: var(--wrong);
+    background: rgba(211,47,47,0.07);
+  }
+
+  /* ─── BOUTONS ─── */
+  .btn-row {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px; justify-content: center;
+  }
+  .btn {
+    padding: 13px 30px;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(13,43,85,0.18); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-correct  { background: var(--green-mid); color: white; }
+  .btn-reset    { background: var(--navy); color: white; }
+  .btn-download { background: var(--gold); color: var(--navy); }
+
+  /* ─── SCORE ─── */
+  #score-box {
+    display: none;
+    text-align: center;
+    padding: 18px;
+    border-radius: 14px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-top: 22px;
+  }
+  #score-box.show { display: block; }
+  #score-box.good  { background: rgba(26,140,68,0.13); color: var(--correct); border: 2px solid var(--correct); }
+  #score-box.bad   { background: rgba(211,47,47,0.09); color: var(--wrong);   border: 2px solid var(--wrong); }
+  #score-box.mid   { background: rgba(240,192,64,0.18); color: #9a7200;       border: 2px solid var(--gold); }
+
+  /* ─── CORRECTION DÉTAILLÉE ─── */
+  #corrige {
+    display: none;
+    margin-top: 10px;
+  }
+  #corrige.show { display: block; }
+
+  .corrige-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  @media(max-width:600px){ .corrige-grid { grid-template-columns: 1fr; } }
+
+  .corrige-item {
+    background: var(--green-light);
+    border-radius: 10px;
+    padding: 13px 16px;
+    border-left: 4px solid var(--green-dark);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .corrige-item strong { color: var(--navy); }
+  .corrige-item .mot-correct { color: var(--correct); font-size: 1.05rem; font-weight: 800; }
+  .corrige-item .explication { color: #444; font-size: 0.85rem; margin-top: 4px; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 0.82rem;
+    color: rgba(13,43,85,0.5);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">Fs</div>
+    <div class="logo-text">
+      <div class="logo-title">FRAN<span>SID</span></div>
+      <div class="logo-sub">Exercices de Français</div>
+    </div>
+  </div>
+  <div class="logo-author">Un exercice de Sid KHALIFA &nbsp;·&nbsp; Niveau 5<sup>e</sup></div>
+</header>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main>
+
+  <!-- Consigne -->
+  <div class="card">
+    <div class="card-title">
+      <span>🖊️ Dictée à trous</span>
+      <span class="badge">5ème</span>
+    </div>
+    <div class="consigne">
+      <strong>Consigne :</strong> Complète les espaces vides avec le mot correct.
+      Chaque trou correspond à un mot contenant le son <strong>« é »</strong>,
+      qui peut s'écrire de différentes façons : <em>é, è, ê, ai, ei, et, est, er…</em><br>
+      Clique sur <strong>« Corriger »</strong> pour voir tes résultats.
+    </div>
+  </div>
+
+  <!-- Texte -->
+  <div class="card">
+    <div class="card-title">📖 Le voyage de Léa</div>
+    <div class="dictee-text" id="dictee"></div>
+
+    <div id="score-box"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-correct"  onclick="corriger()">✔ Corriger</button>
+      <button class="btn btn-reset"    onclick="reinitialiser()">↺ Réinitialiser</button>
+      <button class="btn btn-download" onclick="telecharger()">⬇ Télécharger</button>
+    </div>
+  </div>
+
+  <!-- Correction détaillée -->
+  <div class="card" id="corrige">
+    <div class="card-title">📋 Corrigé avec explications</div>
+    <div class="corrige-grid" id="corrige-grid"></div>
+  </div>
+
+</main>
+
+<footer>© 2024 Fransid – Exercice créé par Sid KHALIFA &nbsp;|&nbsp; Tous droits réservés</footer>
+
+<!-- ═══════════ JAVASCRIPT ═══════════ -->
+<script>
+// ─── Données : texte segmenté ───────────────────────────────────────────────
+// Chaque élément : chaîne de texte OU objet {id, reponse, explication}
+const segments = [
+  "L'",{id:0,  reponse:"été",    explication:"été : accent aigu sur é (participe passé du verbe être / saison)."},
+  " dernier, Léa avait ",
+  {id:1,  reponse:"décidé",  explication:"décidé : participe passé en -é, verbe décider du 1er groupe."},
+  " de partir en voyage avec sa famille. Ils avaient ",
+  {id:2,  reponse:"réservé",  explication:"réservé : participe passé en -é, verbe réserver."},
+  " un ",
+  {id:3,  reponse:"chalet",   explication:"chalet : le son é s'écrit -et (mot invariable, nom masculin)."},
+  " au bord d'un ",
+  {id:4,  reponse:"beau",     explication:"Note : ici ce n'est pas le son é. Mot de transition."},
+  " lac de montagne.\n\n",
+
+  "Le matin du ",
+  {id:5,  reponse:"départ",   explication:"départ : é avec accent aigu, préfixe dé-."},
+  ", Léa s'",
+  {id:6,  reponse:"était",    explication:"était : le son é s'écrit ai dans les formes de l'imparfait (être)."},
+  " ",
+  {id:7,  reponse:"levée",    explication:"levée : participe passé accordé avec le sujet féminin (se lever)."},
+  " très tôt. Elle avait enfilé son ",
+  {id:8,  reponse:"imperméable", explication:"imperméable : é avec accent aigu ; é-i-m-p-e-r-m-é-a-b-l-e."},
+  " car le ciel ",
+  {id:9,  reponse:"était",    explication:"était : son é écrit ai (imparfait de être, 3e pers. sing.)."},
+  " nuageux.\n\n",
+
+  "Dans la voiture, son frère ",
+  {id:10, reponse:"aîné",     explication:"aîné : son é avec accent aigu final, désigne le plus âgé."},
+  " ",
+  {id:11, reponse:"écoutait",  explication:"écoutait : é avec accent aigu au début + son é écrit ai (imparfait)."},
+  " de la musique. La route ",
+  {id:12, reponse:"était",    explication:"était : imparfait de être, son é écrit -ai-."},
+  " ",
+  {id:13, reponse:"éclairée",  explication:"éclairée : son é écrit ai (éclair) + é du participe passé féminin."},
+  " par un soleil ",
+  {id:14, reponse:"estival",  explication:"estival : mot de la même famille que « été » (saison d'été)."},
+  " qui ",
+  {id:15, reponse:"perçait",  explication:"perçait : son é écrit -ai- à l'imparfait (verbe percer)."},
+  " les nuages.\n\n",
+
+  "Arrivée au chalet, Léa fut ",
+  {id:16, reponse:"émerveillée", explication:"émerveillée : é accent aigu + ei (émerveil) + é pp féminin."},
+  " par la vue. Les sommets ",
+  {id:17, reponse:"enneigés",  explication:"enneigés : son é écrit -ei- dans « neige » + é du participe passé."},
+  " se ",
+  {id:18, reponse:"reflétaient", explication:"reflétaient : son é accent aigu (refléter) + imparfait -ai-."},
+  " dans l'eau ",
+  {id:19, reponse:"cristallisée", explication:"cristallisée : é pp féminin, verbe cristalliser."},
+  " du lac.\n\n",
+
+  "Le soir, toute la famille s'",
+  {id:20, reponse:"était",    explication:"était : son é écrit -ai- à l'imparfait (être)."},
+  " ",
+  {id:21, reponse:"réunie",   explication:"réunie : pp féminin de réunir, accent aigu sur é."},
+  " autour d'un bon ",
+  {id:22, reponse:"dîner",    explication:"dîner : le son é s'écrit -er à l'infinitif (même son que boulanger)."},
+  " ",
+  {id:23, reponse:"préparé",  explication:"préparé : pp de préparer, double é (pré- + -é final)."},
+  " avec amour. Léa avait ",
+  {id:24, reponse:"adoré",    explication:"adoré : pp de adorer, é final du 1er groupe."},
+  " ce voyage et espérait déjà y ",
+  {id:25, reponse:"retourner", explication:"retourner : infinitif en -er, son é final (même son qu'été)."},
+  " l'année prochaine."
+];
+
+// ─── Construire le DOM ──────────────────────────────────────────────────────
+const blanks = {}; // id -> {input, reponse, explication}
+
+function buildDictee() {
+  const container = document.getElementById('dictee');
+  container.innerHTML = '';
+  let html = '';
+  for (const seg of segments) {
+    if (typeof seg === 'string') {
+      // Convertir les sauts de ligne en <br>
+      html += seg.replace(/\n/g, '<br>');
+    } else {
+      const len = Math.max(seg.reponse.length * 11, 80);
+      html += `<span class="blank-wrap"><input class="blank" id="b${seg.id}" type="text" autocomplete="off" autocorrect="off" spellcheck="false" style="width:${len}px" placeholder="…"></span>`;
+    }
+  }
+  container.innerHTML = html;
+  // Enregistrer les références
+  for (const seg of segments) {
+    if (typeof seg === 'object') {
+      blanks[seg.id] = {
+        input: document.getElementById('b' + seg.id),
+        reponse: seg.reponse,
+        explication: seg.explication
+      };
+    }
+  }
+}
+
+// ─── Correction ────────────────────────────────────────────────────────────
+function normaliser(s) {
+  return s.trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z]/g, '');
+}
+
+function corriger() {
+  let ok = 0; let total = 0;
+  const grid = document.getElementById('corrige-grid');
+  grid.innerHTML = '';
+
+  for (const [id, data] of Object.entries(blanks)) {
+    total++;
+    const val = data.input.value;
+    const correct = normaliser(val) === normaliser(data.reponse);
+    if (correct) { ok++; data.input.classList.add('correct'); data.input.classList.remove('wrong'); }
+    else         { data.input.classList.add('wrong');   data.input.classList.remove('correct'); }
+
+    // Carte corrigé
+    const item = document.createElement('div');
+    item.className = 'corrige-item';
+    item.innerHTML = `<strong>Trou n°${parseInt(id)+1} :</strong>
+      <div>Ta réponse : <em>${val || '—'}</em> → <span class="mot-correct">${data.reponse}</span></div>
+      <div class="explication">📌 ${data.explication}</div>`;
+    grid.appendChild(item);
+  }
+
+  // Score
+  const box = document.getElementById('score-box');
+  box.classList.add('show');
+  const pct = Math.round(ok/total*100);
+  let emoji = pct >= 80 ? '🎉' : pct >= 50 ? '🙂' : '😕';
+  box.textContent = `${emoji}  Score : ${ok} / ${total} (${pct} %)`;
+  box.className = 'show ' + (pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'bad');
+
+  // Afficher corrigé
+  const corrige = document.getElementById('corrige');
+  corrige.classList.add('show');
+  corrige.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── Réinitialiser ─────────────────────────────────────────────────────────
+function reinitialiser() {
+  for (const data of Object.values(blanks)) {
+    data.input.value = '';
+    data.input.classList.remove('correct', 'wrong');
+  }
+  const box = document.getElementById('score-box');
+  box.className = '';
+  box.textContent = '';
+  document.getElementById('corrige').classList.remove('show');
+}
+
+// ─── Télécharger ───────────────────────────────────────────────────────────
+function telecharger() {
+  const html = document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fransid_dictee_son_e.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+buildDictee();
+</script>
+</body>
+</html>
